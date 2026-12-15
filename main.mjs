@@ -97,24 +97,43 @@ for (let i = 0; i < rows.length; i++) {
 // Default sort: UTF-16 code-unit order over the whole dotted name.
 const sorted = names.slice().sort();
 const perm = new Array(names.length); // provisional index -> final position
-for (let j = 0; j < sorted.length; j++) perm[nameIndex[sorted[j]]] = j;
+// Track whether sorting changed nothing (columns first seen already in
+// sorted order, as with alphabetically-keyed log records): the emit
+// loop below can then skip the perm lookup for every cell.
+let permIsIdentity = true;
+for (let j = 0; j < sorted.length; j++) {
+  const provisional = nameIndex[sorted[j]];
+  perm[provisional] = j;
+  if (provisional !== j) permIsIdentity = false;
+}
 
 const columnCount = names.length;
-let out = '';
-for (let j = 0; j < columnCount; j++) {
-  if (j > 0) out += ',';
-  out += quoteField(sorted[j]);
-}
-out += '\n';
+// Header: the sorted names quoted and comma-joined (empty when there
+// are no columns), then one LF. Benchmarking showed growing the output
+// string row by row beats collecting lines and joining them once, so
+// the emit loops append directly.
+let out = sorted.map(quoteField).join(',') + '\n';
 
 const cells = new Array(columnCount);
-for (let i = 0; i < rowPairs.length; i++) {
-  cells.fill('');
-  const pairs = rowPairs[i];
-  for (let p = 0; p < pairs.length; p += 2) {
-    cells[perm[pairs[p]]] = pairs[p + 1];
+if (permIsIdentity) {
+  // Provisional indices are already final positions.
+  for (let i = 0; i < rowPairs.length; i++) {
+    cells.fill('');
+    const pairs = rowPairs[i];
+    for (let p = 0; p < pairs.length; p += 2) {
+      cells[pairs[p]] = pairs[p + 1];
+    }
+    out += cells.join(',') + '\n';
   }
-  out += cells.join(',') + '\n';
+} else {
+  for (let i = 0; i < rowPairs.length; i++) {
+    cells.fill('');
+    const pairs = rowPairs[i];
+    for (let p = 0; p < pairs.length; p += 2) {
+      cells[perm[pairs[p]]] = pairs[p + 1];
+    }
+    out += cells.join(',') + '\n';
+  }
 }
 
 writeFileSync(outputDir + '/' + inputName.slice(0, -3) + '.out', out);

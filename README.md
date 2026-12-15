@@ -1,6 +1,8 @@
 # Fastest Nested JSON Flattener to Dotted CSV
 
-[![make.fun bounty](https://img.shields.io/badge/make.fun-bounty-blue)](https://make.fun/bounty/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce)
+[![make.fun bounty](https://make.fun/badge/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce.svg)](https://make.fun/bounty/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce)
+[![rank](https://make.fun/badge/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce/rsronihasan5/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce-entry/rank.svg)](https://make.fun/bounty/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce)
+[![reward](https://make.fun/badge/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce/rsronihasan5/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce-entry/reward.svg)](https://make.fun/bounty/u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce)
 [![Node.js 22](https://img.shields.io/badge/node-22-green)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](./LICENSE)
 
@@ -32,7 +34,9 @@ row once through a segment tree that caches each key path's dotted name
 and column index (so repeated paths never rebuild or re-hash long names),
 formats and quotes cells during the walk, stores flat
 `[columnIndex, cell, ...]` pairs per row, then fills a reused cells array
-in sorted-column order and joins it natively. Prototype-free dictionaries
+in sorted-column order and joins it natively; when columns were
+first seen already in sorted order the emit loop skips the permutation
+lookup entirely. Prototype-free dictionaries
 keep keys like `__proto__` and `constructor` ordinary.
 
 ## License
